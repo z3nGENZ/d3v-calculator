@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<title>D3V Calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Top navigation / branding -->
+  <header class="topbar">
+    <div class="brand" aria-label="D3V Calculator">
+      <span class="brand-mark">D3V</span>
+      <span class="brand-name">Calculator</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnHistory" aria-label="Open calculation history" title="History">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 1 0 8.94 10h-2.02A7 7 0 1 1 13 5v4.5l5.25 3.15 1-1.64L15 8.5V5a7 7 0 0 1 6.36 4.1L23 8.5A9 9 0 0 0 13 3zM12 8v5l4.25 2.55.75-1.23-3.5-2.1V8H12z" transform="scale(0.92) translate(1,1)"/></svg>
+      </button>
+      <button class="icon-btn" id="btnTheme" aria-label="Toggle dark or light theme" title="Theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-15 1 2.5h-2L12 2zM12 22l-1-2.5h2L12 22zM2 12l2.5-1v2L2 12zm20 0-2.5 1v-2L22 12zM4.9 4.9l2.1.7-1.4 1.4-.7-2.1zm14.2 14.2-2.1-.7 1.4-1.4.7 2.1zM19.1 4.9l-.7 2.1-1.4-1.4 2.1-.7zM4.9 19.1l.7-2.1L7 18.4l-2.1.7z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" aria-label="Open settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58-2-3.46-2.39.96a7.6 7.6 0 0 0-1.63-.94L14.78 3.5h-4l-.37 2.54a7.6 7.6 0 0 0-1.63.94l-2.39-.96-2 3.46 2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58 2 3.46 2.39-.96c.5.39 1.04.7 1.63.94l.37 2.54h4l.37-2.54a7.6 7.6 0 0 0 1.63-.94l2.39.96 2-3.46-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Display -->
+  <section class="display" aria-live="polite">
+    <div class="display-meta">
+      <span class="chip" id="angleChip" role="button" tabindex="0" aria-label="Toggle degrees or radians">DEG</span>
+      <span class="chip chip-mem" id="memChip" hidden>M</span>
+      <button class="chip chip-btn" id="btnCopy" aria-label="Copy result to clipboard">Copy</button>
+    </div>
+    <div class="expression" id="expressionPreview">&nbsp;</div>
+    <div class="result" id="mainDisplay" aria-label="Calculator display">0</div>
+    <div class="error-line" id="errorLine" role="alert"></div>
+  </section>
+
+  <!-- Memory row -->
+  <div class="memory-row" role="group" aria-label="Memory functions">
+    <button data-mem="mc" aria-label="Memory clear">MC</button>
+    <button data-mem="mr" aria-label="Memory recall">MR</button>
+    <button data-mem="mplus" aria-label="Memory add">M+</button>
+    <button data-mem="mminus" aria-label="Memory subtract">M−</button>
+  </div>
+
+  <div class="keypad-wrap">
+    <!-- Scientific panel -->
+    <section class="sci-panel" aria-label="Scientific functions">
+      <button data-fn="sin">sin</button>
+      <button data-fn="cos">cos</button>
+      <button data-fn="tan">tan</button>
+      <button data-fn="asin">sin⁻¹</button>
+      <button data-fn="acos">cos⁻¹</button>
+      <button data-fn="atan">tan⁻¹</button>
+      <button data-fn="ln">ln</button>
+      <button data-fn="log">log</button>
+      <button data-insert="sqrt(">√</button>
+      <button data-insert="cbrt(">∛</button>
+      <button data-op="^2">x²</button>
+      <button data-op="^3">x³</button>
+      <button data-op="^">xʸ</button>
+      <button data-insert="10^(">10ˣ</button>
+      <button data-op="!">n!</button>
+      <button data-insert="pi">π</button>
+      <button data-insert="e">e</button>
+      <button data-op=" mod ">mod</button>
+      <button data-insert="(">(</button>
+      <button data-insert=")">)</button>
+    </section>
+
+    <!-- Numeric keypad -->
+    <section class="keypad" aria-label="Calculator keypad">
+      <button class="key key-util" data-action="clear" aria-label="Clear all">C</button>
+      <button class="key key-util" data-action="back" aria-label="Delete last character">⌫</button>
+      <button class="key key-util" data-op="%" aria-label="Percent">%</button>
+      <button class="key key-op" data-op="/" aria-label="Divide">÷</button>
+
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key key-op" data-op="*" aria-label="Multiply">×</button>
+
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key key-op" data-op="-" aria-label="Subtract">−</button>
+
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key key-op" data-op="+" aria-label="Add">+</button>
+
+      <button class="key" data-action="negate" aria-label="Toggle positive or negative">±</button>
+      <button class="key" data-num="0">0</button>
+      <button class="key" data-num=".">.</button>
+      <button class="key key-eq" data-action="equals" aria-label="Equals">=</button>
+    </section>
+  </div>
+
+  <footer class="bottombar">
+    <span class="bottom-hint">Keyboard supported · Works offline</span>
+    <span class="bottom-brand">D3V</span>
+  </footer>
+
+  <!-- History drawer -->
+  <aside class="drawer" id="historyDrawer" aria-label="Calculation history">
+    <div class="drawer-head">
+      <h2>History</h2>
+      <div>
+        <button class="text-btn" id="btnClearHistory">Clear</button>
+        <button class="icon-btn" data-close-drawer aria-label="Close history">✕</button>
+      </div>
+    </div>
+    <ul class="history-list" id="historyList"></ul>
+    <p class="drawer-empty" id="historyEmpty">No calculations yet. Results you compute will appear here.</p>
+  </aside>
+
+  <!-- Settings drawer -->
+  <aside class="drawer" id="settingsDrawer" aria-label="Settings">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" data-close-drawer aria-label="Close settings">✕</button>
+    </div>
+    <label class="setting-row">
+      <span>Theme</span>
+      <select id="settingTheme" aria-label="Theme">
+        <option value="dark">Dark (Midnight)</option>
+        <option value="light">Light</option>
+      </select>
+    </label>
+    <label class="setting-row">
+      <span>Angle mode</span>
+      <select id="settingAngle" aria-label="Angle mode">
+        <option value="deg">Degrees</option>
+        <option value="rad">Radians</option>
+      </select>
+    </label>
+    <label class="setting-row">
+      <span>Decimal precision</span>
+      <select id="settingPrecision" aria-label="Decimal precision">
+        <option value="6">6 digits</option>
+        <option value="8">8 digits</option>
+        <option value="10" selected>10 digits</option>
+        <option value="12">12 digits</option>
+        <option value="15">15 digits</option>
+      </select>
+    </label>
+    <label class="setting-row">
+      <span>Haptic feedback</span>
+      <input type="checkbox" id="settingHaptics" checked aria-label="Haptic feedback">
+    </label>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="calc-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
